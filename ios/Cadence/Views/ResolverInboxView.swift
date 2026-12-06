@@ -271,7 +271,7 @@ public struct ResolverInboxView: View {
                             .lineLimit(2)
                     }
                     .padding(16)
-                    .frame(maxWidth: .infinity, height: 116, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 116, maxHeight: 116, alignment: .leading)
                 }
             }
             .buttonStyle(LiquidPressStyle())
@@ -297,7 +297,7 @@ public struct ResolverInboxView: View {
                         .lineLimit(1)
                 }
                 .padding(16)
-                .frame(maxWidth: .infinity, height: 116, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: 116, maxHeight: 116, alignment: .leading)
             }
         }
         .padding(.horizontal, 20)

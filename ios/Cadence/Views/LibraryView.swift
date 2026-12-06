@@ -487,7 +487,8 @@ public struct LibraryView: View {
                         }
                         .padding(16)
                     }
-                    .frame(maxWidth: .infinity, height: 84)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 84)
                 }
                 .buttonStyle(LiquidPressStyle())
 
@@ -531,7 +532,8 @@ public struct LibraryView: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                         }
                     }
-                    .frame(maxWidth: .infinity, height: 100)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 100)
                 }
                 .buttonStyle(LiquidPressStyle())
             }
