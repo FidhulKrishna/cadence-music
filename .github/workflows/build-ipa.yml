@@ -1,0 +1,68 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Build Cadence (iPhone 15 / iOS 17+)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned Release app bundle
+        working-directory: ios
+        run: |
+          xcodebuild clean build \
+            -project Cadence.xcodeproj \
+            -scheme Cadence \
+            -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package Payload into unsigned IPA
+        working-directory: ios
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/Cadence.app"
+          test -d "$APP_PATH"
+          ls -la "$APP_PATH/PlugIns" || true
+          rm -rf Payload Cadence-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/Cadence.app
+          zip -r -y Cadence-unsigned.ipa Payload
+
+      - name: Upload Cadence-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cadence-unsigned-ipa
+          path: ios/Cadence-unsigned.ipa
+          retention-days: 30
+
+      - name: Attach IPA to GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ios/Cadence-unsigned.ipa

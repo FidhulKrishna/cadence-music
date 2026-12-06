@@ -1,0 +1,19 @@
+services:
+  cadence-companion:
+    build: .
+    container_name: cadence-companion
+    restart: unless-stopped
+    ports:
+      - "8742:8742"
+    environment:
+      - CADENCE_HOST=0.0.0.0
+      - CADENCE_PORT=8742
+      - CADENCE_DATA_DIR=/data
+      # Set a strong secret token before exposing over Tailscale/LAN:
+      - CADENCE_API_TOKEN=${CADENCE_API_TOKEN:-}
+      - CADENCE_ALLOW_VIDEO_AUDIO=${CADENCE_ALLOW_VIDEO_AUDIO:-1}
+      - CADENCE_VIDEO_TO_FLAC=${CADENCE_VIDEO_TO_FLAC:-0}
+    volumes:
+      - ./data:/data
+      # Optional: mount your existing local FLAC collection read-only:
+      # - /path/to/your/music:/data/local_library:ro

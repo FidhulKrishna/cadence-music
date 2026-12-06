@@ -1,0 +1,4 @@
+# Core Cadence Companion Server runs on Python 3.11+ standard library with zero required packages!
+# Install optional tools below for full YouTube/video audio extraction and tag embedding:
+yt-dlp>=2024.10.7
+mutagen>=1.47.0
